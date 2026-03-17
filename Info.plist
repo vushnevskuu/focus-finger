@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleDevelopmentRegion</key>
+    <string>en</string>
+    <key>CFBundleExecutable</key>
+    <string>FingerFocus</string>
+    <key>CFBundleIdentifier</key>
+    <string>com.fingerfocus.app</string>
+    <key>CFBundleName</key>
+    <string>FingerFocus</string>
+    <key>CFBundleDisplayName</key>
+    <string>FingerFocus</string>
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+    <key>CFBundleShortVersionString</key>
+    <string>1.0</string>
+    <key>CFBundleVersion</key>
+    <string>1</string>
+    <key>CFBundleInfoDictionaryVersion</key>
+    <string>6.0</string>
+    <key>LSMinimumSystemVersion</key>
+    <string>14.0</string>
+    <key>NSHighResolutionCapable</key>
+    <true/>
+    <key>NSHumanReadableCopyright</key>
+    <string>Copyright 2026 FingerFocus</string>
+    <key>NSAccessibilityUsageDescription</key>
+    <string>FingerFocus needs Accessibility access to monitor active windows and return you to focus when you stray.</string>
+    <key>NSScreenCaptureUsageDescription</key>
+    <string>FingerFocus needs Screen Recording access to detect which display a window belongs to.</string>
+</dict>
+</plist>
