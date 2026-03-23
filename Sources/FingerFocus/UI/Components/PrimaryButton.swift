@@ -18,35 +18,23 @@ struct PrimaryButton: View {
             HStack(spacing: 8) {
                 if let icon {
                     Image(systemName: icon)
-                        .font(.system(size: 14, weight: .semibold))
+                        .font(.system(size: 13, weight: .medium))
                 }
                 Text(title)
-                    .font(.system(size: 15, weight: .semibold))
+                    .font(.system(size: 14, weight: .semibold, design: .monospaced))
             }
             .frame(maxWidth: .infinity)
-            .padding(.vertical, 13)
+            .padding(.vertical, 12)
             .background(
-                RoundedRectangle(cornerRadius: AppTheme.cornerRadius)
-                    .fill(
-                        LinearGradient(
-                            colors: isDisabled
-                                ? [AppTheme.accent.opacity(0.35), AppTheme.accent.opacity(0.28)]
-                                : [AppTheme.accentSecondary, AppTheme.accent],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        )
-                    )
+                RoundedRectangle(cornerRadius: AppTheme.cornerRadiusSmall)
+                    .fill(isDisabled ? AppTheme.surfaceInset : AppTheme.accent)
+                    .bevel(outset: !isDisabled)
             )
-            .overlay(
-                RoundedRectangle(cornerRadius: AppTheme.cornerRadius)
-                    .stroke(Color.white.opacity(isDisabled ? 0.04 : 0.12), lineWidth: 1)
-            )
-            .shadow(color: isDisabled ? .clear : AppTheme.accent.opacity(0.28), radius: 16, y: 10)
-            .foregroundColor(.white)
+            .foregroundColor(isDisabled ? AppTheme.textMuted : .black)
         }
         .buttonStyle(.plain)
         .disabled(isDisabled)
-        .contentShape(RoundedRectangle(cornerRadius: AppTheme.cornerRadius))
+        .contentShape(RoundedRectangle(cornerRadius: AppTheme.cornerRadiusSmall))
     }
 }
 
@@ -69,13 +57,14 @@ struct SecondaryButton: View {
                         .font(.system(size: 12, weight: .medium))
                 }
                 Text(title)
-                    .font(.system(size: 13, weight: .medium))
+                    .font(.system(size: 13, weight: .medium, design: .monospaced))
             }
             .padding(.horizontal, 14)
             .padding(.vertical, 7)
             .background(
                 RoundedRectangle(cornerRadius: AppTheme.cornerRadiusSmall)
-                    .fill(.ultraThinMaterial)
+                    .fill(AppTheme.surfaceInset)
+                    .bevel(outset: true)
             )
             .foregroundColor(AppTheme.accent)
         }

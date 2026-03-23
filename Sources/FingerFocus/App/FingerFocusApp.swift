@@ -12,7 +12,7 @@ struct FingerFocusApp: App {
                 .environmentObject(session)
                 .environmentObject(permissions)
         }
-        .defaultSize(width: 480, height: 640)
+        .defaultSize(width: 320, height: 380)
     }
 }
 
@@ -22,33 +22,42 @@ struct ContentView: View {
     @StateObject private var enforcer: FocusEnforcerWrapper = FocusEnforcerWrapper()
 
     var body: some View {
-        ZStack {
-            idleContent
-                .opacity(session.state == .idle ? 1 : 0)
-                .allowsHitTesting(session.state == .idle)
-
-            sessionContent
-                .opacity(session.isActive ? 1 : 0)
-                .allowsHitTesting(session.isActive)
-
-            completionContent
-                .opacity(session.state == .completed ? 1 : 0)
-                .allowsHitTesting(session.state == .completed)
+        Group {
+            if session.state == .idle {
+                idleContent
+            } else if session.isActive {
+                sessionContent
+            } else if session.state == .completed {
+                completionContent
+            }
         }
-        .frame(width: 460, height: 540)
-        .clipped()
+        .frame(width: contentWidth, height: contentHeight, alignment: .topLeading)
+        .background(AppTheme.backgroundDark)
+        .animation(.none, value: session.state)
         .preferredColorScheme(.dark)
     }
 
-    @ViewBuilder
-    private var idleContent: some View {
-        if permissions.allGranted {
-            SetupView {
-                enforcer.instance(for: session).startSession()
-            }
-        } else {
-            PermissionOnboardingView()
+    private var contentWidth: CGFloat {
+        switch session.state {
+        case .idle: return 320
+        case .completed: return 360
+        default: return 320
         }
+    }
+
+    private var contentHeight: CGFloat {
+        switch session.state {
+        case .idle: return 380
+        case .completed: return 360
+        default: return 300
+        }
+    }
+
+    private var idleContent: some View {
+        SetupView {
+            enforcer.instance(for: session).startSession()
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 
     private var sessionContent: some View {
@@ -104,7 +113,7 @@ struct SessionActiveView: View {
                 .contentTransition(.numericText())
 
             Text(statusText)
-                .font(.system(size: 14, weight: .medium))
+                .font(.system(size: 14, weight: .semibold, design: .monospaced))
                 .foregroundColor(statusColor)
 
             if session.violationCount > 0 {
@@ -119,7 +128,7 @@ struct SessionActiveView: View {
             Spacer()
 
             Text("Hold the HUD for 3 seconds to exit")
-                .font(.system(size: 12))
+                .font(.system(size: 12, weight: .medium, design: .monospaced))
                 .foregroundColor(AppTheme.textMuted)
                 .padding(.bottom, 20)
         }
@@ -128,9 +137,9 @@ struct SessionActiveView: View {
 
     private var statusText: String {
         switch session.state {
-        case .focusing: return "Full Focus"
-        case .returning: return "Returning..."
-        case .targetUnavailable: return "Target Unavailable"
+        case .focusing: return "FULL FOCUS"
+        case .returning: return "RETURNING..."
+        case .targetUnavailable: return "UNAVAILABLE"
         default: return ""
         }
     }
@@ -139,7 +148,7 @@ struct SessionActiveView: View {
         switch session.state {
         case .focusing: return AppTheme.success
         case .returning: return AppTheme.destructive
-        case .targetUnavailable: return .orange
+        case .targetUnavailable: return AppTheme.warning
         default: return .secondary
         }
     }

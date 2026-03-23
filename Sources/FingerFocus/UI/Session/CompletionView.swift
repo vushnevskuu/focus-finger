@@ -5,33 +5,24 @@ struct CompletionView: View {
     let onDismiss: () -> Void
 
     @State private var appeared = false
-    @State private var glowPulse = false
 
     var body: some View {
         VStack(spacing: AppTheme.spacingLarge) {
             Spacer()
 
             VStack(spacing: 20) {
-                ZStack {
-                    Circle()
-                        .fill(AppTheme.success.opacity(glowPulse ? 0.15 : 0.05))
-                        .frame(width: 100, height: 100)
-                        .blur(radius: 20)
-                        .animation(
-                            .easeInOut(duration: 2.0).repeatForever(autoreverses: true),
-                            value: glowPulse
-                        )
+                Text("✓")
+                    .font(.system(size: 48, weight: .bold, design: .monospaced))
+                    .foregroundColor(AppTheme.success)
+                    .scaleEffect(appeared ? 1.0 : 0.3)
 
-                    Text("✅")
-                        .font(.system(size: 56))
-                        .scaleEffect(appeared ? 1.0 : 0.3)
-                }
-
-                Text("Session Complete")
-                    .font(.system(size: 26, weight: .bold))
+                Text("STAGE CLEAR")
+                    .font(.system(size: 20, weight: .bold, design: .monospaced))
+                    .foregroundColor(AppTheme.accent)
+                    .tracking(2)
 
                 Text("Nice. You stayed in focus.")
-                    .font(.system(size: 16, weight: .regular))
+                    .font(.system(size: 14, weight: .regular, design: .monospaced))
                     .foregroundColor(AppTheme.textSecondary)
 
                 if violationCount > 0 {
@@ -55,7 +46,7 @@ struct CompletionView: View {
 
             Spacer()
 
-            PrimaryButton("Done", icon: "checkmark") {
+            PrimaryButton("CONFIRM", icon: "checkmark") {
                 onDismiss()
             }
             .padding(.horizontal, 40)
@@ -67,9 +58,6 @@ struct CompletionView: View {
         .onAppear {
             withAnimation(.spring(response: 0.6, dampingFraction: 0.7).delay(0.1)) {
                 appeared = true
-            }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
-                glowPulse = true
             }
         }
     }

@@ -10,13 +10,13 @@ struct PermissionRow: View {
     var body: some View {
         HStack(spacing: 14) {
             ZStack {
-                RoundedRectangle(cornerRadius: 10)
-                    .fill(isGranted ? AppTheme.success.opacity(0.15) : AppTheme.accent.opacity(0.12))
-                    .frame(width: 40, height: 40)
+                RoundedRectangle(cornerRadius: 8)
+                    .fill(isGranted ? AppTheme.success.opacity(0.12) : Color.primary.opacity(0.06))
+                    .frame(width: 36, height: 36)
 
                 Image(systemName: iconName)
-                    .font(.system(size: 18, weight: .medium))
-                    .foregroundColor(isGranted ? AppTheme.success : AppTheme.accent)
+                    .font(.system(size: 16, weight: .medium))
+                    .foregroundColor(isGranted ? AppTheme.success : AppTheme.textSecondary)
             }
 
             VStack(alignment: .leading, spacing: 3) {
@@ -54,10 +54,10 @@ struct PermissionRow: View {
                     )
             }
         }
-        .padding(14)
+        .padding(12)
         .background(
-            RoundedRectangle(cornerRadius: AppTheme.cornerRadius)
-                .fill(.ultraThinMaterial)
+            RoundedRectangle(cornerRadius: 10)
+                .fill(Color.primary.opacity(0.04))
         )
     }
 }

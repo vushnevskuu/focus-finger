@@ -1,31 +1,41 @@
 import SwiftUI
 
 enum AppTheme {
-    static let accent = Color(red: 0.39, green: 0.40, blue: 0.95) // soft indigo #6366F1
-    static let accentSecondary = Color(red: 0.49, green: 0.50, blue: 0.96)
+    // Tactical / sci-fi control console (Front Mission, XCOM)
+    static let accent = Color(red: 0.91, green: 0.63, blue: 0.19)       // #E8A030 amber
+    static let accentSecondary = Color(red: 0.95, green: 0.75, blue: 0.35)
 
-    static let backgroundDark = Color(red: 0.11, green: 0.11, blue: 0.12)   // #1C1C1E
-    static let backgroundLight = Color(red: 0.96, green: 0.96, blue: 0.97)  // #F5F5F7
-    static let surfaceDark = Color(red: 0.16, green: 0.16, blue: 0.18)
+    static let backgroundDark = Color(red: 0.04, green: 0.05, blue: 0.06)   // #0A0C10
+    static let backgroundLight = Color(red: 0.96, green: 0.96, blue: 0.97)
+    static let surfaceDark = Color(red: 0.08, green: 0.09, blue: 0.11)      // #141820 panel
+    static let surfaceInset = Color(red: 0.055, green: 0.06, blue: 0.07)   // #0E1014 inset
     static let surfaceLight = Color(red: 0.92, green: 0.92, blue: 0.94)
 
     static let textPrimary = Color.primary
     static let textSecondary = Color.secondary
-    static let textMuted = Color.secondary.opacity(0.6)
+    static let textMuted = Color(red: 0.42, green: 0.45, blue: 0.5)
 
-    static let destructive = Color(red: 0.94, green: 0.33, blue: 0.31)
-    static let success = Color(red: 0.30, green: 0.78, blue: 0.47)
+    static let bevelLight = Color(red: 0.2, green: 0.22, blue: 0.28)
+    static let bevelDark = Color(red: 0.02, green: 0.03, blue: 0.04)
+    static let pixelBorder = Color(red: 0.15, green: 0.17, blue: 0.2)
+    static let pixelBorderHighlight = Color(red: 0.3, green: 0.33, blue: 0.38)
 
-    static let cornerRadius: CGFloat = 12
-    static let cornerRadiusSmall: CGFloat = 8
-    static let spacing: CGFloat = 16
-    static let spacingSmall: CGFloat = 8
-    static let spacingLarge: CGFloat = 24
+    static let destructive = Color(red: 0.88, green: 0.25, blue: 0.25)
+    static let success = Color(red: 0.0, green: 0.78, blue: 0.83)
+    static let warning = Color(red: 0.95, green: 0.6, blue: 0.15)
 
-    static let titleFont: Font = .system(size: 24, weight: .semibold, design: .default)
-    static let headlineFont: Font = .system(size: 17, weight: .medium, design: .default)
-    static let bodyFont: Font = .system(size: 14, weight: .regular, design: .default)
-    static let captionFont: Font = .system(size: 12, weight: .regular, design: .default)
+    static let cornerRadius: CGFloat = 0
+    static let cornerRadiusSmall: CGFloat = 0
+    static let borderWidth: CGFloat = 2
+    static let spacing: CGFloat = 10
+    static let spacingSmall: CGFloat = 6
+    static let spacingLarge: CGFloat = 16
+    static let gridUnit: CGFloat = 4
+
+    static let titleFont: Font = .system(size: 20, weight: .bold, design: .monospaced)
+    static let headlineFont: Font = .system(size: 14, weight: .semibold, design: .monospaced)
+    static let bodyFont: Font = .system(size: 13, weight: .regular, design: .monospaced)
+    static let captionFont: Font = .system(size: 11, weight: .regular, design: .monospaced)
     static let monoFont: Font = .system(size: 32, weight: .medium, design: .monospaced)
 }
 
@@ -39,11 +49,7 @@ struct CardModifier: ViewModifier {
             .background(
                 RoundedRectangle(cornerRadius: AppTheme.cornerRadius)
                     .fill(colorScheme == .dark ? AppTheme.surfaceDark : AppTheme.surfaceLight)
-                    .shadow(color: .black.opacity(0.08), radius: 8, y: 2)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: AppTheme.cornerRadius)
-                    .stroke(Color.white.opacity(colorScheme == .dark ? 0.06 : 0.18), lineWidth: 1)
+                    .bevel(outset: true)
             )
     }
 }
@@ -55,5 +61,60 @@ extension View {
 
     func compactCardStyle() -> some View {
         modifier(CardModifier(padding: 12))
+    }
+}
+
+struct BevelModifier: ViewModifier {
+    let outset: Bool
+
+    func body(content: Content) -> some View {
+        content.overlay(
+            GeometryReader { g in
+                let bw = AppTheme.borderWidth
+                ZStack {
+                    if outset {
+                        VStack(spacing: 0) {
+                            Rectangle().fill(AppTheme.bevelLight).frame(height: bw)
+                            Spacer()
+                        }
+                        HStack(spacing: 0) {
+                            Rectangle().fill(AppTheme.bevelLight).frame(width: bw)
+                            Spacer()
+                        }
+                        VStack(spacing: 0) {
+                            Spacer()
+                            Rectangle().fill(AppTheme.bevelDark).frame(height: bw)
+                        }
+                        HStack(spacing: 0) {
+                            Spacer()
+                            Rectangle().fill(AppTheme.bevelDark).frame(width: bw)
+                        }
+                    } else {
+                        VStack(spacing: 0) {
+                            Rectangle().fill(AppTheme.bevelDark).frame(height: bw)
+                            Spacer()
+                        }
+                        HStack(spacing: 0) {
+                            Rectangle().fill(AppTheme.bevelDark).frame(width: bw)
+                            Spacer()
+                        }
+                        VStack(spacing: 0) {
+                            Spacer()
+                            Rectangle().fill(AppTheme.bevelLight).frame(height: bw)
+                        }
+                        HStack(spacing: 0) {
+                            Spacer()
+                            Rectangle().fill(AppTheme.bevelLight).frame(width: bw)
+                        }
+                    }
+                }
+            }
+        )
+    }
+}
+
+extension View {
+    func bevel(outset: Bool = true) -> some View {
+        modifier(BevelModifier(outset: outset))
     }
 }

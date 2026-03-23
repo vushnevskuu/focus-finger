@@ -5,111 +5,73 @@ struct SpacePickerView: View {
     @State private var spaces: [SpaceInfo] = []
 
     var body: some View {
-        VStack(alignment: .leading, spacing: AppTheme.spacingSmall) {
-            Label("Allowed Spaces", systemImage: "rectangle.on.rectangle")
-                .font(AppTheme.headlineFont)
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 8) {
+                Text("TARGET")
+                    .font(.system(size: 10, weight: .semibold, design: .monospaced))
+                    .foregroundColor(AppTheme.textMuted)
+                    .tracking(1)
+                Spacer(minLength: 0)
+                Button("Refresh") { refreshSpaces() }
+                    .font(.system(size: 10, weight: .medium, design: .monospaced))
+                    .foregroundColor(AppTheme.textMuted)
+            }
+            .padding(.bottom, 4)
 
             if spaces.isEmpty {
-                Text("No Spaces detected")
-                    .font(AppTheme.captionFont)
+                Text("No targets detected")
+                    .font(.system(size: 11, weight: .regular, design: .monospaced))
                     .foregroundColor(AppTheme.textMuted)
-                    .padding(.vertical, 12)
-            } else {
-                Menu {
-                    ForEach(spaces) { space in
-                        Button {
-                            toggle(space.id)
-                        } label: {
-                            HStack(spacing: 8) {
-                                Image(systemName: allowedSpaceIDs.contains(space.id) ? "checkmark.circle.fill" : "circle")
-                                Text(space.label)
-                                if space.id == SpaceManager.shared.activeSpaceID {
-                                    Text("Current")
-                                }
-                            }
-                        }
-                    }
-                    Divider()
-                    Button("Refresh") {
-                        refreshSpaces()
-                    }
-                } label: {
-                    HStack(spacing: 12) {
-                        ZStack {
-                            RoundedRectangle(cornerRadius: 8)
-                                .fill(AppTheme.accent.opacity(0.12))
-                                .frame(width: 34, height: 34)
-
-                            Image(systemName: "rectangle.on.rectangle")
-                                .font(.system(size: 15, weight: .semibold))
-                                .foregroundColor(AppTheme.accent)
-                        }
-
-                        VStack(alignment: .leading, spacing: 3) {
-                            Text(selectionTitle)
-                                .font(.system(size: 14, weight: .semibold))
-                                .foregroundColor(.primary)
-
-                            Text(selectionSubtitle)
-                                .font(.system(size: 11, weight: .regular))
-                                .foregroundColor(AppTheme.textMuted)
-                                .lineLimit(2)
-                        }
-
-                        Spacer()
-
-                        VStack(alignment: .trailing, spacing: 4) {
-                            Text("\(selectedSpaces.count)")
-                                .font(.system(size: 11, weight: .bold, design: .monospaced))
-                                .foregroundColor(selectedSpaces.isEmpty ? AppTheme.textMuted : AppTheme.accent)
-                                .padding(.horizontal, 8)
-                                .padding(.vertical, 4)
-                                .background(
-                                    Capsule()
-                                        .fill(selectedSpaces.isEmpty ? Color.white.opacity(0.04) : AppTheme.accent.opacity(0.14))
-                                )
-
-                            Image(systemName: "chevron.down")
-                                .font(.system(size: 11, weight: .semibold))
-                                .foregroundColor(AppTheme.textMuted)
-                        }
-                    }
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 12)
-                    .background(
-                        RoundedRectangle(cornerRadius: AppTheme.cornerRadiusSmall)
-                            .fill(AppTheme.accent.opacity(0.07))
-                    )
-                    .overlay(
-                        RoundedRectangle(cornerRadius: AppTheme.cornerRadiusSmall)
-                            .stroke(AppTheme.accent.opacity(0.22), lineWidth: 1)
-                    )
+                    .padding(.vertical, 10)
+            } else {
+                VStack(alignment: .leading, spacing: 0) {
+                    ForEach(spaces) { space in
+                        targetRow(space)
+                    }
                 }
-                .menuStyle(.borderlessButton)
-                .fixedSize(horizontal: false, vertical: true)
+                .background(
+                    RoundedRectangle(cornerRadius: AppTheme.cornerRadiusSmall)
+                        .fill(AppTheme.surfaceDark)
+                        .bevel(outset: true)
+                )
             }
         }
         .onAppear { refreshSpaces() }
     }
 
-    private var selectedSpaces: [SpaceInfo] {
-        spaces.filter { allowedSpaceIDs.contains($0.id) }
-    }
+    private func targetRow(_ space: SpaceInfo) -> some View {
+        let isSelected = allowedSpaceIDs.contains(space.id)
+        let isCurrent = space.id == SpaceManager.shared.activeSpaceID
 
-    private var selectionTitle: String {
-        if selectedSpaces.isEmpty {
-            return "Select allowed Spaces"
-        }
-        if selectedSpaces.count == 1 {
-            return selectedSpaces.first?.label ?? "Select allowed Spaces"
-        }
-        return "\(selectedSpaces.count) Spaces selected"
-    }
+        return Button {
+            toggle(space.id)
+        } label: {
+            HStack(spacing: 8) {
+                Image(systemName: isSelected ? "checkmark.square.fill" : "square")
+                    .font(.system(size: 10, weight: .medium))
+                    .foregroundColor(isSelected ? AppTheme.accent : AppTheme.textMuted)
+                    .frame(width: 12, alignment: .center)
 
-    private var selectionSubtitle: String {
-        let labels = selectedSpaces.map(\.label)
-        return labels.isEmpty ? "Choose one or more allowed Spaces" : labels.joined(separator: ", ")
+                Text(space.label)
+                    .font(.system(size: 11, weight: .medium, design: .monospaced))
+                    .foregroundColor(isSelected ? .primary : AppTheme.textMuted)
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+
+                if isCurrent {
+                    Text("•")
+                        .font(.system(size: 10, weight: .medium))
+                        .foregroundColor(AppTheme.textMuted)
+                }
+
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, 10)
+            .padding(.vertical, 4)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 
     private func toggle(_ id: UInt64) {

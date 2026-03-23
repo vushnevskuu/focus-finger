@@ -15,11 +15,11 @@ struct SessionHUDView: View {
             HStack(spacing: 12) {
                 ZStack {
                     Circle()
-                        .stroke(Color.primary.opacity(0.12), lineWidth: 4)
+                        .stroke(AppTheme.pixelBorder, lineWidth: 2)
 
                     Circle()
                         .trim(from: 0, to: holdProgress)
-                        .stroke(AppTheme.destructive, style: StrokeStyle(lineWidth: 4, lineCap: .round))
+                        .stroke(AppTheme.destructive, style: StrokeStyle(lineWidth: 2, lineCap: .round))
                         .rotationEffect(.degrees(-90))
                         .opacity(holdProgress > 0 ? 1 : 0)
 
@@ -34,42 +34,31 @@ struct SessionHUDView: View {
                         .font(.system(size: 18, weight: .semibold, design: .monospaced))
                         .foregroundColor(.primary)
 
-                    Text(hudState.statusText)
-                        .font(.system(size: 11, weight: .medium))
-                        .foregroundColor(.secondary)
+                    Text(hudState.statusText.uppercased())
+                        .font(.system(size: 10, weight: .semibold, design: .monospaced))
+                        .tracking(0.5)
+                        .foregroundColor(AppTheme.textMuted)
                 }
 
                 Spacer(minLength: 8)
 
                 if hudState.violationCount > 0 {
-                    VStack(alignment: .trailing, spacing: 1) {
-                        Text("Violations")
-                            .font(.system(size: 10, weight: .medium))
-                            .foregroundColor(AppTheme.textMuted)
-                        Text("\(hudState.violationCount)")
-                            .font(.system(size: 14, weight: .bold, design: .monospaced))
-                            .foregroundColor(AppTheme.destructive)
-                    }
+                    Text("\(hudState.violationCount)")
+                        .font(.system(size: 14, weight: .bold, design: .monospaced))
+                        .foregroundColor(AppTheme.destructive)
                 }
             }
 
-            Text(holdProgress > 0 ? "Keep holding for 3 seconds to stop" : "Hold for 3 seconds to stop")
-                .font(.system(size: 10, weight: .medium))
-                .foregroundColor(holdProgress > 0 ? AppTheme.destructive : AppTheme.textMuted)
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 10)
         .frame(width: 250)
         .background(
-            RoundedRectangle(cornerRadius: 14)
-                .fill(.ultraThinMaterial)
-                .shadow(color: .black.opacity(0.15), radius: 10, y: 4)
+            RoundedRectangle(cornerRadius: AppTheme.cornerRadius)
+                .fill(AppTheme.surfaceDark)
+                .bevel(outset: true)
         )
-        .overlay(
-            RoundedRectangle(cornerRadius: 14)
-                .stroke(Color.primary.opacity(0.06), lineWidth: 0.5)
-        )
-        .contentShape(RoundedRectangle(cornerRadius: 14))
+        .contentShape(RoundedRectangle(cornerRadius: AppTheme.cornerRadius))
         .onLongPressGesture(minimumDuration: 3, maximumDistance: 30, pressing: { pressing in
             if pressing {
                 beginHoldIfNeeded()
@@ -77,6 +66,7 @@ struct SessionHUDView: View {
                 cancelHoldIfNeeded()
             }
         }, perform: completeHold)
+        .preferredColorScheme(.dark)
         .onDisappear {
             holdTimer?.invalidate()
             holdTimer = nil
